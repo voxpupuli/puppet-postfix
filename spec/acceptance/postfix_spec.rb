@@ -77,4 +77,39 @@ describe 'postfix class' do
       apply_manifest(pp, catch_changes: true)
     end
   end
+
+  # Postfix ignores inet_interfaces changes on reload: the module must restart it.
+  # With smtp_listen => 'all', smtp has no address in master.cf and follows inet_interfaces.
+  context 'when inet_interfaces changes' do
+    def apply_inet(inet)
+      pp = <<-EOS
+        class { 'postfix':
+          smtp_listen     => 'all',
+          inet_interfaces => '#{inet}',
+          inet_protocols  => 'ipv4',
+          manage_aliases  => false,
+        }
+      EOS
+      apply_manifest(pp, catch_failures: true)
+      apply_manifest(pp, catch_changes: true)
+    end
+
+    context 'to loopback' do
+      it('restarts postfix') { apply_inet('127.0.0.1') }
+
+      describe port(25) do
+        it { is_expected.to be_listening.on('127.0.0.1').with('tcp') }
+        it { is_expected.not_to be_listening.on('0.0.0.0').with('tcp') }
+      end
+    end
+
+    context 'to all' do
+      it('restarts postfix') { apply_inet('all') }
+
+      describe port(25) do
+        it { is_expected.to be_listening.on('0.0.0.0').with('tcp') }
+        it { is_expected.not_to be_listening.on('127.0.0.1').with('tcp') }
+      end
+    end
+  end
 end
