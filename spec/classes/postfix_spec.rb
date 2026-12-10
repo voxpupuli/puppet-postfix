@@ -62,6 +62,13 @@ describe 'postfix' do
         it { is_expected.to contain_class('postfix::service') }
         it { is_expected.to contain_service('postfix') }
 
+        it {
+          is_expected.to contain_exec('restart postfix on inet change').with(
+            refreshonly: true,
+            subscribe: ['Postfix::Config[inet_interfaces]', 'Postfix::Config[inet_protocols]'],
+          ).that_requires('Service[postfix]')
+        }
+
         case [facts[:os]['family'], facts[:os]['release']['major']]
         when %w[RedHat 10]
           it { is_expected.to contain_augeas("manage postfix 'alias_maps'").with_changes("set alias_maps 'lmdb:/etc/aliases'") }
