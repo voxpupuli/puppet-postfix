@@ -73,6 +73,10 @@
 #   A string defining the internet protocols that Postfix will use.
 #   Example: `ipv4`
 #
+# @param inet_restart_cmd
+#   Command used to restart postfix when inet_interfaces or inet_protocols change.
+#   Postfix ignores changes to these parameters on reload, so this must be a full restart.
+#
 # @param ldap
 #   A Boolean defining whether to configure Postfix for LDAP use.
 #
@@ -309,6 +313,7 @@ class postfix (
   Hash $hashes = {},
   String $inet_interfaces = 'all',
   String $inet_protocols = 'all',
+  String[1] $inet_restart_cmd = '/usr/bin/systemctl restart postfix',
   Boolean $ldap = false,
   Optional[String] $ldap_base = undef,
   Optional[String] $ldap_host = undef,
@@ -448,7 +453,7 @@ class postfix (
   # which would restart postfix instead of reloading it.
   if $restart_on_inet_changes and $service_ensure in ['running', 'true'] {
     exec { 'restart postfix on inet change':
-      command     => regsubst($restart_cmd, '(?<![\w-])(reload|refresh)(?![\w-])', 'restart'),
+      command     => $inet_restart_cmd,
       path        => $facts['path'],
       refreshonly => true,
       subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
