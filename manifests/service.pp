@@ -16,12 +16,14 @@ class postfix::service {
     require   => Class['postfix::files'],
   }
 
-  exec { 'restart postfix on inet change':
-    command     => regsubst($postfix::restart_cmd, '\b(reload|refresh)\b', 'restart'),
-    path        => $facts['path'],
-    refreshonly => true,
-    subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
-    require     => Service['postfix'],
+  if $postfix::service_ensure in ['running', 'true'] {
+    exec { 'restart postfix on inet change':
+      command     => regsubst($postfix::restart_cmd, '\b(reload|refresh)\b', 'restart'),
+      path        => $facts['path'],
+      refreshonly => true,
+      subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
+      require     => Service['postfix'],
+    }
   }
 
   # Aliases

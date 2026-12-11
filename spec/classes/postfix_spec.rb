@@ -264,6 +264,17 @@ describe 'postfix' do
         end
       end
 
+      context 'when service_ensure is stopped' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            service_ensure: 'stopped',
+          }
+        end
+
+        it { is_expected.to contain_service('postfix').with_ensure('stopped') }
+        it { is_expected.not_to contain_exec('restart postfix on inet change') }
+      end
+
       context 'when enabling ldap' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         let(:params) do
           {
