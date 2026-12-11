@@ -444,6 +444,18 @@ class postfix (
   -> Class['postfix::files']
   ~> Class['postfix::service']
 
+  # Kept out of postfix::service: every main.cf change refreshes that class,
+  # which would restart postfix instead of reloading it.
+  if $restart_on_inet_changes and $service_ensure in ['running', 'true'] {
+    exec { 'restart postfix on inet change':
+      command     => regsubst($restart_cmd, '(?<![\w-])(reload|refresh)(?![\w-])', 'restart'),
+      path        => $facts['path'],
+      refreshonly => true,
+      subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
+      require     => Service['postfix'],
+    }
+  }
+
   if $ldap {
     include postfix::ldap
   }

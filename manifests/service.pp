@@ -16,16 +16,6 @@ class postfix::service {
     require   => Class['postfix::files'],
   }
 
-  if $postfix::restart_on_inet_changes and $postfix::service_ensure in ['running', 'true'] {
-    exec { 'restart postfix on inet change':
-      command     => regsubst($postfix::restart_cmd, '(?<![\w-])(reload|refresh)(?![\w-])', 'restart'),
-      path        => $facts['path'],
-      refreshonly => true,
-      subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
-      require     => Service['postfix'],
-    }
-  }
-
   # Aliases
   if $manage_aliases {
     exec { 'newaliases':

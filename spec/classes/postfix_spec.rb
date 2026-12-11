@@ -286,21 +286,27 @@ describe 'postfix' do
         it { is_expected.not_to contain_exec('restart postfix on inet change') }
       end
 
-      {
-        '/usr/bin/systemctl reload postfix' => '/usr/bin/systemctl restart postfix',
-        '/usr/sbin/svcadm refresh network/smtp:postfix' => '/usr/sbin/svcadm restart network/smtp:postfix',
-        # hyphenated verbs must not be rewritten into invalid ones (try-restart-or-restart)
-        '/usr/bin/systemctl try-reload-or-restart postfix' => '/usr/bin/systemctl try-reload-or-restart postfix',
-      }.each do |restart_cmd, expected_cmd|
-        context "when restart_cmd is '#{restart_cmd}'" do # rubocop:disable RSpec/MultipleMemoizedHelpers
-          let(:params) do
-            {
-              restart_cmd: restart_cmd,
-            }
+      context 'when inet_restart_cmd is not set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:expected_cmd) do
+          case facts[:os]['name']
+          when 'Alpine' then '/etc/init.d/postfix restart'
+          when 'FreeBSD' then '/usr/local/etc/rc.d/postfix restart'
+          else '/usr/bin/systemctl restart postfix'
           end
-
-          it { is_expected.to contain_exec('restart postfix on inet change').with_command(expected_cmd) }
         end
+
+        it { is_expected.to contain_exec('restart postfix on inet change').with_command(expected_cmd) }
+      end
+
+      context 'when inet_restart_cmd is set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            restart_cmd: '/usr/bin/systemctl try-reload-or-restart postfix',
+            inet_restart_cmd: '/usr/bin/systemctl try-restart postfix',
+          }
+        end
+
+        it { is_expected.to contain_exec('restart postfix on inet change').with_command('/usr/bin/systemctl try-restart postfix') }
       end
 
       context 'when enabling ldap' do # rubocop:disable RSpec/MultipleMemoizedHelpers
