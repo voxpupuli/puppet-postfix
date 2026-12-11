@@ -16,7 +16,7 @@ class postfix::service {
     require   => Class['postfix::files'],
   }
 
-  if $postfix::service_ensure in ['running', 'true'] {
+  if $postfix::restart_on_inet_changes and $postfix::service_ensure in ['running', 'true'] {
     exec { 'restart postfix on inet change':
       command     => regsubst($postfix::restart_cmd, '\b(reload|refresh)\b', 'restart'),
       path        => $facts['path'],

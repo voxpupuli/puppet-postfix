@@ -143,6 +143,7 @@ The following parameters are available in the `postfix` class:
 * [`postfix_package`](#-postfix--postfix_package)
 * [`relayhost`](#-postfix--relayhost)
 * [`restart_cmd`](#-postfix--restart_cmd)
+* [`restart_on_inet_changes`](#-postfix--restart_on_inet_changes)
 * [`root_group`](#-postfix--root_group)
 * [`root_mail_recipient`](#-postfix--root_mail_recipient)
 * [`satellite`](#-postfix--satellite)
@@ -628,6 +629,16 @@ Data type: `String[1]`
 Command to use when restarting postfix
 
 Default value: `'/usr/bin/systemctl reload postfix'`
+
+##### <a name="-postfix--restart_on_inet_changes"></a>`restart_on_inet_changes`
+
+Data type: `Boolean`
+
+Whether to restart postfix when inet_interfaces or inet_protocols change.
+Postfix ignores changes to these parameters on reload, so a full restart is required.
+Set to false to apply them yourself, e.g. during a maintenance window.
+
+Default value: `true`
 
 ##### <a name="-postfix--root_group"></a>`root_group`
 

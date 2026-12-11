@@ -242,6 +242,11 @@
 # @param restart_cmd
 #   Command to use when restarting postfix
 #
+# @param restart_on_inet_changes
+#   Whether to restart postfix when inet_interfaces or inet_protocols change.
+#   Postfix ignores changes to these parameters on reload, so a full restart is required.
+#   Set to false to apply them yourself, e.g. during a maintenance window.
+#
 # @param root_group
 #   The group permission name for the main.cf and master.cf files.
 #
@@ -347,6 +352,7 @@ class postfix (
   String[1] $postfix_package = 'postfix',
   Optional[String] $relayhost = undef, # postfix_relayhost
   String[1] $restart_cmd = '/usr/bin/systemctl reload postfix',
+  Boolean $restart_on_inet_changes = true,
   String $root_group = 'root',
   Variant[Array[String], String] $root_mail_recipient = 'nobody', # root_mail_recipient
   Boolean $satellite = false,
