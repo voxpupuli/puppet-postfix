@@ -112,4 +112,35 @@ describe 'postfix class' do
       end
     end
   end
+
+  # Only inet_interfaces/inet_protocols changes need a restart: any other
+  # main.cf change must keep the reload, so the master process survives.
+  context 'when only myorigin changes' do
+    def apply_myorigin(myorigin)
+      pp = <<-EOS
+        class { 'postfix':
+          smtp_listen     => 'all',
+          inet_interfaces => 'all',
+          inet_protocols  => 'ipv4',
+          manage_aliases  => false,
+          myorigin        => '#{myorigin}',
+        }
+      EOS
+      apply_manifest(pp, catch_failures: true)
+      apply_manifest(pp, catch_changes: true)
+    end
+
+    def master_pid
+      shell('cat "$(postconf -h queue_directory)/pid/master.pid"').stdout.strip
+    end
+
+    it 'does not restart postfix' do
+      apply_myorigin('before.example.com')
+      pid_before = master_pid
+
+      apply_myorigin('after.example.com')
+
+      expect(master_pid).to eq(pid_before)
+    end
+  end
 end
