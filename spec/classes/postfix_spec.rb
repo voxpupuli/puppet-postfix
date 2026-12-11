@@ -286,6 +286,23 @@ describe 'postfix' do
         it { is_expected.not_to contain_exec('restart postfix on inet change') }
       end
 
+      {
+        '/usr/bin/systemctl reload postfix' => '/usr/bin/systemctl restart postfix',
+        '/usr/sbin/svcadm refresh network/smtp:postfix' => '/usr/sbin/svcadm restart network/smtp:postfix',
+        # hyphenated verbs must not be rewritten into invalid ones (try-restart-or-restart)
+        '/usr/bin/systemctl try-reload-or-restart postfix' => '/usr/bin/systemctl try-reload-or-restart postfix',
+      }.each do |restart_cmd, expected_cmd|
+        context "when restart_cmd is '#{restart_cmd}'" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) do
+            {
+              restart_cmd: restart_cmd,
+            }
+          end
+
+          it { is_expected.to contain_exec('restart postfix on inet change').with_command(expected_cmd) }
+        end
+      end
+
       context 'when enabling ldap' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         let(:params) do
           {

@@ -18,7 +18,7 @@ class postfix::service {
 
   if $postfix::restart_on_inet_changes and $postfix::service_ensure in ['running', 'true'] {
     exec { 'restart postfix on inet change':
-      command     => regsubst($postfix::restart_cmd, '\b(reload|refresh)\b', 'restart'),
+      command     => regsubst($postfix::restart_cmd, '(?<![\w-])(reload|refresh)(?![\w-])', 'restart'),
       path        => $facts['path'],
       refreshonly => true,
       subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
