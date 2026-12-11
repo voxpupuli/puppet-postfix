@@ -15,6 +15,7 @@ class postfix::service {
     subscribe => Package['postfix'],
     require   => Class['postfix::files'],
   }
+
   # Aliases
   if $manage_aliases {
     exec { 'newaliases':

@@ -1,4 +1,5 @@
 ---
 postfix::master_os_template: "postfix/master.cf.Solaris.erb"
 postfix::restart_cmd: '/usr/sbin/svcadm refresh network/smtp:postfix'
+postfix::inet_restart_cmd: '/usr/sbin/svcadm restart network/smtp:postfix'
 ...

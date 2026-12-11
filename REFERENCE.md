@@ -100,6 +100,7 @@ The following parameters are available in the `postfix` class:
 * [`hashes`](#-postfix--hashes)
 * [`inet_interfaces`](#-postfix--inet_interfaces)
 * [`inet_protocols`](#-postfix--inet_protocols)
+* [`inet_restart_cmd`](#-postfix--inet_restart_cmd)
 * [`ldap`](#-postfix--ldap)
 * [`ldap_base`](#-postfix--ldap_base)
 * [`ldap_host`](#-postfix--ldap_host)
@@ -143,6 +144,7 @@ The following parameters are available in the `postfix` class:
 * [`postfix_package`](#-postfix--postfix_package)
 * [`relayhost`](#-postfix--relayhost)
 * [`restart_cmd`](#-postfix--restart_cmd)
+* [`restart_on_inet_changes`](#-postfix--restart_on_inet_changes)
 * [`root_group`](#-postfix--root_group)
 * [`root_mail_recipient`](#-postfix--root_mail_recipient)
 * [`satellite`](#-postfix--satellite)
@@ -245,6 +247,15 @@ A string defining the internet protocols that Postfix will use.
 Example: `ipv4`
 
 Default value: `'all'`
+
+##### <a name="-postfix--inet_restart_cmd"></a>`inet_restart_cmd`
+
+Data type: `String[1]`
+
+Command used to restart postfix when inet_interfaces or inet_protocols change.
+Postfix ignores changes to these parameters on reload, so this must be a full restart.
+
+Default value: `'/usr/bin/systemctl restart postfix'`
 
 ##### <a name="-postfix--ldap"></a>`ldap`
 
@@ -628,6 +639,16 @@ Data type: `String[1]`
 Command to use when restarting postfix
 
 Default value: `'/usr/bin/systemctl reload postfix'`
+
+##### <a name="-postfix--restart_on_inet_changes"></a>`restart_on_inet_changes`
+
+Data type: `Boolean`
+
+Whether to restart postfix when inet_interfaces or inet_protocols change.
+Postfix ignores changes to these parameters on reload, so a full restart is required.
+Set to false to apply them yourself, e.g. during a maintenance window.
+
+Default value: `true`
 
 ##### <a name="-postfix--root_group"></a>`root_group`
 

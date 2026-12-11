@@ -73,6 +73,10 @@
 #   A string defining the internet protocols that Postfix will use.
 #   Example: `ipv4`
 #
+# @param inet_restart_cmd
+#   Command used to restart postfix when inet_interfaces or inet_protocols change.
+#   Postfix ignores changes to these parameters on reload, so this must be a full restart.
+#
 # @param ldap
 #   A Boolean defining whether to configure Postfix for LDAP use.
 #
@@ -242,6 +246,11 @@
 # @param restart_cmd
 #   Command to use when restarting postfix
 #
+# @param restart_on_inet_changes
+#   Whether to restart postfix when inet_interfaces or inet_protocols change.
+#   Postfix ignores changes to these parameters on reload, so a full restart is required.
+#   Set to false to apply them yourself, e.g. during a maintenance window.
+#
 # @param root_group
 #   The group permission name for the main.cf and master.cf files.
 #
@@ -304,6 +313,7 @@ class postfix (
   Hash $hashes = {},
   String $inet_interfaces = 'all',
   String $inet_protocols = 'all',
+  String[1] $inet_restart_cmd = '/usr/bin/systemctl restart postfix',
   Boolean $ldap = false,
   Optional[String] $ldap_base = undef,
   Optional[String] $ldap_host = undef,
@@ -347,6 +357,7 @@ class postfix (
   String[1] $postfix_package = 'postfix',
   Optional[String] $relayhost = undef, # postfix_relayhost
   String[1] $restart_cmd = '/usr/bin/systemctl reload postfix',
+  Boolean $restart_on_inet_changes = true,
   String $root_group = 'root',
   Variant[Array[String], String] $root_mail_recipient = 'nobody', # root_mail_recipient
   Boolean $satellite = false,
@@ -437,6 +448,18 @@ class postfix (
   Class['postfix::packages']
   -> Class['postfix::files']
   ~> Class['postfix::service']
+
+  # Kept out of postfix::service: every main.cf change refreshes that class,
+  # which would restart postfix instead of reloading it.
+  if $restart_on_inet_changes and $service_ensure in ['running', 'true'] {
+    exec { 'restart postfix on inet change':
+      command     => $inet_restart_cmd,
+      path        => $facts['path'],
+      refreshonly => true,
+      subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
+      require     => Service['postfix'],
+    }
+  }
 
   if $ldap {
     include postfix::ldap

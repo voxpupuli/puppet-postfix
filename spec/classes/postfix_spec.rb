@@ -62,6 +62,13 @@ describe 'postfix' do
         it { is_expected.to contain_class('postfix::service') }
         it { is_expected.to contain_service('postfix') }
 
+        it {
+          is_expected.to contain_exec('restart postfix on inet change').with(
+            refreshonly: true,
+            subscribe: ['Postfix::Config[inet_interfaces]', 'Postfix::Config[inet_protocols]'],
+          ).that_requires('Service[postfix]')
+        }
+
         case [facts[:os]['family'], facts[:os]['release']['major']]
         when %w[RedHat 10]
           it { is_expected.to contain_augeas("manage postfix 'alias_maps'").with_changes("set alias_maps 'lmdb:/etc/aliases'") }
@@ -255,6 +262,51 @@ describe 'postfix' do
         it 'creates a postfix::config defined type with inet_interfaces specified properly' do
           is_expected.to contain_postfix__config('inet_interfaces').with_value('localhost2')
         end
+      end
+
+      context 'when service_ensure is stopped' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            service_ensure: 'stopped',
+          }
+        end
+
+        it { is_expected.to contain_service('postfix').with_ensure('stopped') }
+        it { is_expected.not_to contain_exec('restart postfix on inet change') }
+      end
+
+      context 'when restart_on_inet_changes is false' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            restart_on_inet_changes: false,
+          }
+        end
+
+        it { is_expected.to contain_service('postfix').with_ensure('running') }
+        it { is_expected.not_to contain_exec('restart postfix on inet change') }
+      end
+
+      context 'when inet_restart_cmd is not set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:expected_cmd) do
+          case facts[:os]['name']
+          when 'Alpine' then '/etc/init.d/postfix restart'
+          when 'FreeBSD' then '/usr/local/etc/rc.d/postfix restart'
+          else '/usr/bin/systemctl restart postfix'
+          end
+        end
+
+        it { is_expected.to contain_exec('restart postfix on inet change').with_command(expected_cmd) }
+      end
+
+      context 'when inet_restart_cmd is set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            restart_cmd: '/usr/bin/systemctl try-reload-or-restart postfix',
+            inet_restart_cmd: '/usr/bin/systemctl try-restart postfix',
+          }
+        end
+
+        it { is_expected.to contain_exec('restart postfix on inet change').with_command('/usr/bin/systemctl try-restart postfix') }
       end
 
       context 'when enabling ldap' do # rubocop:disable RSpec/MultipleMemoizedHelpers
