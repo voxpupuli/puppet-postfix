@@ -225,6 +225,7 @@
 #
 # @param mynetworks
 #   A string to define the mynetworks parameter that holds trusted remote smtp clients (postconf(5)).
+#   Only used with mta or satellite.
 #   Example: `127.0.0.0/8, [::1]/128`.
 #
 # @param myorigin
