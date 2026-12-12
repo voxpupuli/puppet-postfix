@@ -1253,6 +1253,8 @@ Manages content of the /etc/postfix/transport map.
 ##### Simple transport map config
 
 ```puppet
+# The hash and transport_maps are not needed with mta or satellite
+# enabled: those already declare them.
 include postfix
 postfix::hash { '/etc/postfix/transport':
   ensure => present,
@@ -1264,11 +1266,17 @@ postfix::transport {
   'mailman.example.com':
      ensure      => present,
      destination => 'mailman';
-  'slow_transport':
-     ensure      => present,
-     nexthop     => '/^user-.*@mydomain\.com/'
-     file        => '/etc/postfix/transport_regexp',
-     destination => 'slow'
+}
+```
+
+##### Regexp map
+
+```puppet
+# The augeas lens only supports plain (hash) lookup keys. Manage regexp
+# and pcre maps as a whole file with postfix::map instead.
+postfix::map { 'transport_regexp':
+  type    => 'regexp',
+  content => "/^user-.*@mydomain\\.com$/ slow:\n",
 }
 ```
 
@@ -1328,12 +1336,14 @@ Manages content of the /etc/postfix/virtual map.
 ##### Minimum Requirements
 
 ```puppet
+# Not needed with mta or satellite enabled: they already declare
+# the virtual hash and set virtual_alias_maps.
 include postfix
 postfix::hash { "/etc/postfix/virtual":
   ensure => present,
 }
 postfix::config { "virtual_alias_maps":
-  value => "hash:/etc/postfix/virtual, regexp:/etc/postfix/virtual_regexp"
+  value => "hash:/etc/postfix/virtual"
 }
 ```
 
@@ -1346,13 +1356,17 @@ postfix::virtual { "user@example.com":
 }
 ```
 
-##### Regex example
+##### Regexp map
 
 ```puppet
-postfix::virtual { "/.+@.+/"
-  ensure      => present,
-  file        => '/etc/postfix/virtual_regexp',
-  destination => 'root',
+# The augeas lens only supports plain (hash) lookup keys. Manage regexp
+# and pcre maps as a whole file with postfix::map instead.
+postfix::map { 'virtual_regexp':
+  type    => 'regexp',
+  content => "/^postmaster@/ root\n",
+}
+postfix::config { 'virtual_alias_maps':
+  value => 'hash:/etc/postfix/virtual, regexp:/etc/postfix/virtual_regexp',
 }
 ```
 
