@@ -85,6 +85,8 @@ describe 'postfix::map' do
 
         it { is_expected.to contain_file('postfix map foo.db').with_ensure('present') }
         it { is_expected.to contain_exec('generate foo.db') }
+        it { is_expected.to contain_exec('generate foo.db').that_comes_before('Service[postfix]') }
+        it { is_expected.to contain_file('postfix map foo').that_comes_before('Service[postfix]') }
       end
 
       context 'when not passing source or content' do
