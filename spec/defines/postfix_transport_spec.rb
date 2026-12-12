@@ -60,7 +60,7 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: postfix_transport_path,
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
               "clear pattern[. = 'foo']/transport",
@@ -85,7 +85,7 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: '/tmp/transport',
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
               "set pattern[. = 'foo']/transport 'bar'",
@@ -109,10 +109,10 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: '/tmp/transport',
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
-              "rm pattern[. = 'foo']/transport",
+              "clear pattern[. = 'foo']/transport",
               "rm pattern[. = 'foo']/host",
               "rm pattern[. = 'foo']/port",
               "set pattern[. = 'foo']/nexthop '[baz]'",
@@ -133,13 +133,13 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: '/tmp/transport',
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
-              "rm pattern[. = 'foo']/transport",
+              "clear pattern[. = 'foo']/transport",
               "rm pattern[. = 'foo']/host",
               "rm pattern[. = 'foo']/port",
-              "set pattern[. = 'foo']/nexthop ':[baz]'",
+              "set pattern[. = 'foo']/nexthop '[baz]'",
             ],
           )
         }
@@ -158,13 +158,13 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: '/tmp/transport',
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
-              "rm pattern[. = 'foo']/transport",
-              "rm pattern[. = 'foo']/nexthop",
-              "set pattern[. = 'foo']/host '[baz]'",
-              "set pattern[. = 'foo']/port '1234'",
+              "set pattern[. = 'foo']/transport 'bar'",
+              "rm pattern[. = 'foo']/host",
+              "rm pattern[. = 'foo']/port",
+              "set pattern[. = 'foo']/nexthop '[baz]:1234'",
             ],
           )
         }
@@ -183,13 +183,37 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: '/tmp/transport',
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "set pattern[. = 'foo'] 'foo'",
-              "rm pattern[. = 'foo']/transport",
-              "rm pattern[. = 'foo']/nexthop",
-              "set pattern[. = 'foo']/host ':[baz]'",
-              "set pattern[. = 'foo']/port '1234'",
+              "set pattern[. = 'foo']/transport 'bar'",
+              "rm pattern[. = 'foo']/host",
+              "rm pattern[. = 'foo']/port",
+              "set pattern[. = 'foo']/nexthop '[baz]:1234'",
+            ],
+          )
+        }
+      end
+
+      context 'when overriding nexthop with [host]:port and no destination' do
+        let(:params) do
+          {
+            nexthop: '[baz]:1234',
+            file: '/tmp/transport',
+            ensure: 'present',
+          }
+        end
+
+        it {
+          is_expected.to contain_augeas('Postfix transport - foo').with(
+            incl: '/tmp/transport',
+            lens: 'Postfix_Transport_Port.lns',
+            changes: [
+              "set pattern[. = 'foo'] 'foo'",
+              "clear pattern[. = 'foo']/transport",
+              "rm pattern[. = 'foo']/host",
+              "rm pattern[. = 'foo']/port",
+              "set pattern[. = 'foo']/nexthop '[baz]:1234'",
             ],
           )
         }
@@ -206,7 +230,7 @@ describe 'postfix::transport' do
         it {
           is_expected.to contain_augeas('Postfix transport - foo').with(
             incl: postfix_transport_path,
-            lens: 'Postfix_Transport.lns',
+            lens: 'Postfix_Transport_Port.lns',
             changes: [
               "rm pattern[. = 'foo']",
             ],
