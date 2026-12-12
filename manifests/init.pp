@@ -221,6 +221,7 @@
 #
 # @param mydestination
 #   A string to define the mydestination parameter in main.cf (postconf(5)).
+#   Only used with mta or satellite. An empty string or 'blank' sets it empty (no local delivery).
 #   Example: `example.com, foo.example.com`.
 #
 # @param mynetworks

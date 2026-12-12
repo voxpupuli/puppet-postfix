@@ -586,6 +586,14 @@ describe 'postfix' do
           it { is_expected.to contain_postfix__config('mydestination').with_ensure('blank').without_value }
         end
 
+        context "when mydestination => ''" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) do
+            super().merge({ mydestination: '' })
+          end
+
+          it { is_expected.to contain_postfix__config('mydestination').with_ensure('blank').without_value }
+        end
+
         context 'and satellite is also enabled' do # rubocop:disable RSpec/MultipleMemoizedHelpers
           let(:params) { { mta: true, satellite: true, mydestination: '1.2.3.4', relayhost: '2.3.4.5' } }
 
@@ -694,6 +702,13 @@ describe 'postfix' do
             is_expected.to contain_postfix__config('transport_maps').with_value("hash:#{postfix_transport_path}")
             is_expected.to contain_augeas("manage postfix 'transport_maps'").with_changes("set transport_maps 'hash:#{postfix_transport_path}'")
           end
+        end
+
+        context "and mydestination => ''" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) { { satellite: true, mydestination: '', relayhost: '2.3.4.5' } }
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_postfix__config('mydestination').with_ensure('blank').without_value }
         end
 
         context 'and mta is also enabled' do # rubocop:disable RSpec/MultipleMemoizedHelpers
