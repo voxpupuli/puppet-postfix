@@ -22,9 +22,7 @@ describe 'postfix class' do
           }
         }
 
-        class { 'postfix':
-          smtp_listen => 'all',
-        }
+        include postfix
       EOS
 
       # RHEL8 and RHEL9 have postfix running, therefore idempotency takes 3 OpenVox runs
@@ -45,6 +43,11 @@ describe 'postfix class' do
 
     describe file('/etc/aliases', '/usr/bin/mailx') do
       it { is_expected.to exist }
+    end
+
+    describe port(25) do
+      it { is_expected.to be_listening.on('127.0.0.1').with('tcp') }
+      it { is_expected.not_to be_listening.on('0.0.0.0').with('tcp') }
     end
   end
 
@@ -67,7 +70,6 @@ describe 'postfix class' do
           }
         }
         class { 'postfix':
-          smtp_listen    => 'all',
           manage_aliases => false,
         }
       EOS

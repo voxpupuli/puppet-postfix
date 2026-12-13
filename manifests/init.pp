@@ -67,6 +67,7 @@
 #
 # @param inet_interfaces
 #   A string defining the network interfaces that Postfix will listen on.
+#   Defaults to `loopback-only`; set to `all` to accept mail from the network.
 #   Example: `127.0.0.1, [::1]`
 #
 # @param inet_protocols
@@ -276,8 +277,8 @@
 #
 # @param smtp_listen
 #   A string or an array of strings to define the IPs on which to listen in master.cf.
-#   This can also be set to 'all' to listen on all interfaces. If master_smtp is defined
-#   smtp_listen will not be used.
+#   This can also be set to 'all' to listen on the interfaces set by inet_interfaces.
+#   If master_smtp is defined smtp_listen will not be used.
 #   Example: `::1`.
 #
 # @param transports
@@ -311,7 +312,7 @@ class postfix (
   Hash $conffiles = {},
   Hash $configs = {},
   Hash $hashes = {},
-  String $inet_interfaces = 'all',
+  String $inet_interfaces = 'loopback-only',
   String $inet_protocols = 'all',
   String[1] $inet_restart_cmd = '/usr/bin/systemctl restart postfix',
   Boolean $ldap = false,
@@ -365,7 +366,7 @@ class postfix (
   Optional[Stdlib::Absolutepath] $sendmail_path = undef,
   Boolean $service_enabled =  true,
   String $service_ensure = 'running',
-  Variant[Array[String[1]], String[1]] $smtp_listen = '127.0.0.1', # postfix_smtp_listen
+  Variant[Array[String[1]], String[1]] $smtp_listen = 'all', # postfix_smtp_listen
   Hash $transports = {},
   Boolean $use_amavisd = false, # postfix_use_amavisd
   Boolean $use_dovecot_lda = false, # postfix_use_dovecot_lda

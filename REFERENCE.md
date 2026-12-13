@@ -235,9 +235,10 @@ Default value: `{}`
 Data type: `String`
 
 A string defining the network interfaces that Postfix will listen on.
+Defaults to `loopback-only`; set to `all` to accept mail from the network.
 Example: `127.0.0.1, [::1]`
 
-Default value: `'all'`
+Default value: `'loopback-only'`
 
 ##### <a name="-postfix--inet_protocols"></a>`inet_protocols`
 
@@ -713,11 +714,11 @@ Default value: `'running'`
 Data type: `Variant[Array[String[1]], String[1]]`
 
 A string or an array of strings to define the IPs on which to listen in master.cf.
-This can also be set to 'all' to listen on all interfaces. If master_smtp is defined
-smtp_listen will not be used.
+This can also be set to 'all' to listen on the interfaces set by inet_interfaces.
+If master_smtp is defined smtp_listen will not be used.
 Example: `::1`.
 
-Default value: `'127.0.0.1'`
+Default value: `'all'`
 
 ##### <a name="-postfix--transports"></a>`transports`
 
