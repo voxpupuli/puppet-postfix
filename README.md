@@ -18,15 +18,15 @@
 
 ## Supported OS
 
-See [metadata.json](metadata.json) for supported OS versions.
+See [metadata.json](https://github.com/voxpupuli/puppet-postfix/blob/master/metadata.json) for supported OS versions.
 
 ## Dependencies
 
-See [metadata.json](metadata.json) for dependencies.
+See [metadata.json](https://github.com/voxpupuli/puppet-postfix/blob/master/metadata.json) for dependencies.
 
 ## Puppet
 
-The supported Puppet versions are listed in the [metadata.json](metadata.json)
+The supported Puppet versions are listed in the [metadata.json](https://github.com/voxpupuli/puppet-postfix/blob/master/metadata.json)
 
 ## REFERENCES
 
