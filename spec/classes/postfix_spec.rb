@@ -52,7 +52,7 @@ describe 'postfix' do
         else
           it { is_expected.to contain_postfix__config('alias_maps').with_value('hash:/etc/aliases') }
         end
-        it { is_expected.to contain_postfix__config('inet_interfaces').with_value('all') }
+        it { is_expected.to contain_postfix__config('inet_interfaces').with_value('loopback-only') }
         it { is_expected.to contain_postfix__config('inet_protocols').with_value('all') }
         it { is_expected.to contain_postfix__mailalias('root').with_recipient('nobody') }
         it { is_expected.to contain_mailalias('root').with_recipient('nobody') }
@@ -76,9 +76,11 @@ describe 'postfix' do
           it { is_expected.to contain_augeas("manage postfix 'alias_maps'").with_changes("set alias_maps 'hash:/etc/aliases'") }
         end
         it { is_expected.to contain_augeas("manage postfix 'myorigin'").with_changes("set myorigin 'foo.example.com'") }
-        it { is_expected.to contain_augeas("manage postfix 'inet_interfaces'").with_changes("set inet_interfaces 'all'") }
+        it { is_expected.to contain_augeas("manage postfix 'inet_interfaces'").with_changes("set inet_interfaces 'loopback-only'") }
         it { is_expected.to contain_augeas("manage postfix 'inet_protocols'").with_changes("set inet_protocols 'all'") }
         it { is_expected.to contain_file(postfix_master_cf_path).without_content(%r{-o fallback_relay=}) }
+        it { is_expected.to contain_file(postfix_master_cf_path).with_content(%r{^smtp      inet }) }
+        it { is_expected.to contain_file(postfix_master_cf_path).without_content(%r{^\S+:smtp }) }
 
         context 'when on Debian family', if: facts[:os]['family'] == 'Debian' do # rubocop:disable RSpec/MultipleMemoizedHelpers
           it { is_expected.to contain_package('mailx') }
