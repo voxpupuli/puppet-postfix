@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v8.0.0](https://github.com/voxpupuli/puppet-postfix/tree/v8.0.0) (2026-12-14)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-postfix/compare/v7.0.0...v8.0.0)
+
+**Breaking changes:**
+
+- Defaults to listen on loopback via `inet_interfaces` [\#470](https://github.com/voxpupuli/puppet-postfix/pull/470) ([bwitt](https://github.com/bwitt))
+
+**Fixed bugs:**
+
+- fix: restart postfix on inet changes [\#469](https://github.com/voxpupuli/puppet-postfix/pull/469) ([Tonguechaude](https://github.com/Tonguechaude))
+- Make `main.cf` binary paths configurable and add Fedora defaults [\#468](https://github.com/voxpupuli/puppet-postfix/pull/468) ([vchepkov](https://github.com/vchepkov))
+- Use smtp\_fallback\_relay in master.cf templates [\#467](https://github.com/voxpupuli/puppet-postfix/pull/467) ([vchepkov](https://github.com/vchepkov))
+
+**Closed issues:**
+
+- Doc: link to metadata.json is broken [\#394](https://github.com/voxpupuli/puppet-postfix/issues/394)
+- Mynetworks value in init.pp is not applied [\#371](https://github.com/voxpupuli/puppet-postfix/issues/371)
+- smtp address in master.cf not needed for loopback [\#329](https://github.com/voxpupuli/puppet-postfix/issues/329)
+
+**Merged pull requests:**
+
+- README: link `metadata.json` on GitHub, not relative [\#471](https://github.com/voxpupuli/puppet-postfix/pull/471) ([Beehtrix](https://github.com/Beehtrix))
+- Delete unneeded `params.pp` [\#465](https://github.com/voxpupuli/puppet-postfix/pull/465) ([kenyon](https://github.com/kenyon))
+
 ## [v7.0.0](https://github.com/voxpupuli/puppet-postfix/tree/v7.0.0) (2026-11-01)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-postfix/compare/v6.0.0...v7.0.0)
@@ -98,7 +123,6 @@ The `5.0.0` release is identical to #413 other than the version string.  The `4.
 **Closed issues:**
 
 - missing postfix-ldap rpm on RHEL8+ distro [\#397](https://github.com/voxpupuli/puppet-postfix/issues/397)
-- maillog configuration? [\#386](https://github.com/voxpupuli/puppet-postfix/issues/386)
 - support smtpd\_forbid\_bare\_newline to mitigate smtp smuggling [\#383](https://github.com/voxpupuli/puppet-postfix/issues/383)
 - canonical map doesn't accept underscores in destination address [\#345](https://github.com/voxpupuli/puppet-postfix/issues/345)
 
