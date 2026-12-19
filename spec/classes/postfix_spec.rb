@@ -523,6 +523,20 @@ describe 'postfix' do
           is_expected.to contain_class('postfix::mta')
         end
 
+        context "when relayhost => 'direct'" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) { super().merge(relayhost: 'direct') }
+
+          it { is_expected.to contain_postfix__config('relayhost').with_ensure('blank').without_value }
+        end
+
+        context 'when relayhost is not set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) { { mta: true, mydestination: '1.2.3.4' } }
+
+          it 'fails with an explicit message' do
+            expect { is_expected.to compile }.to raise_error(%r{postfix::mta: \$relayhost is not set})
+          end
+        end
+
         context 'with masquerade settings' do # rubocop:disable RSpec/MultipleMemoizedHelpers
           let(:params) do
             super().merge(
