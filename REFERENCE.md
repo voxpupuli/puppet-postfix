@@ -630,6 +630,11 @@ Data type: `Optional[String]`
 
 A string to define the relayhost parameter (postconf(5)).
 Example: `smtp.example.com`.
+When `mta` or `satellite` is `true`, this parameter is required.
+Set it to a relay host, or to the special value `direct`.
+`direct` is not a relay host: it makes Postfix deliver directly,
+and the module writes an empty `relayhost` setting.
+Any other value is written to `relayhost` verbatim.
 
 Default value: `undef`
 

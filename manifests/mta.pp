@@ -15,7 +15,11 @@ class postfix::mta (
 
   $_mydestination = pick($mydestination, $postfix::mydestination)
   $_mynetworks = pick($mynetworks, $postfix::mynetworks)
-  $_relayhost = pick($relayhost, $postfix::relayhost)
+  $relayhosts = [$relayhost, $postfix::relayhost].filter |$value| { $value =~ NotUndef and $value != '' }
+  if $relayhosts.empty() {
+    fail("postfix::mta: \$relayhost is not set. Set it to a relay host, or to 'direct' for direct delivery.")
+  }
+  $_relayhost = $relayhosts[0]
   $_masquerade_classes    = $masquerade_classes.lest || { $postfix::masquerade_classes }
   $_masquerade_domains    = $masquerade_domains.lest || { $postfix::masquerade_domains }
   $_masquerade_exceptions = $masquerade_exceptions.lest || { $postfix::masquerade_exceptions }
