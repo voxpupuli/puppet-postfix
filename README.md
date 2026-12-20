@@ -16,6 +16,22 @@
 * Support for mailman
 * Support for LDAP
 
+## `$` in Postfix maps
+
+Postfix expands `$name` only in `main.cf` parameter values (see
+[postconf(5)](https://www.postfix.org/postconf.5.html)). Entries in lookup
+tables such as `/etc/postfix/virtual` are literal text.
+
+The Augeas lens `Postfix_Virtual.lns` cannot store a `$` character:
+
+* `postfix::virtual` fails when the pattern or a destination contains `$`.
+* `postfix::satellite` creates a virtual alias from `$postfix::myorigin`.
+  With `myorigin => '$mydomain'` the alias is `@$mydomain`, so the catalog
+  fails. Use a literal `myorigin` instead.
+
+If a virtual entry really needs `$`, manage the file with a `file` resource
+and build the indexed map with `postfix::hash`.
+
 ## Supported OS
 
 See [metadata.json](https://github.com/voxpupuli/puppet-postfix/blob/master/metadata.json) for supported OS versions.

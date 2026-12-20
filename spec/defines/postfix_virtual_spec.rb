@@ -64,6 +64,36 @@ describe 'postfix::virtual' do
         end
       end
 
+      context 'when the title contains a $' do
+        let(:title) { '@$mydomain' }
+
+        let(:params) do
+          {
+            destination: 'root',
+          }
+        end
+
+        it 'fails' do
+          expect do
+            is_expected.to contain_augeas('Postfix virtual - @$mydomain')
+          end.to raise_error(Puppet::Error, %r{'\$' not supported})
+        end
+      end
+
+      context 'when a destination contains a $' do
+        let(:params) do
+          {
+            destination: 'root@$mydomain',
+          }
+        end
+
+        it 'fails' do
+          expect do
+            is_expected.to contain_augeas('Postfix virtual - foo')
+          end.to raise_error(Puppet::Error, %r{'\$' not supported})
+        end
+      end
+
       context 'when using default values' do
         let(:params) do
           {
