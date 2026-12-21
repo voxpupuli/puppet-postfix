@@ -95,7 +95,7 @@ describe 'postfix::map' do
         }
 
         it { is_expected.to contain_file('postfix map foo.db').with_ensure('present') }
-        it { is_expected.to contain_exec('generate foo.db') }
+        it { is_expected.to contain_exec('generate foo.db').that_notifies('Service[postfix]') }
       end
 
       context 'when ensuring absence' do
@@ -153,7 +153,7 @@ describe 'postfix::map' do
 
         it { is_expected.to contain_file('postfix map foo').with_ensure('present') }
         it { is_expected.to contain_file('postfix map foo.cdb').with_ensure('present') }
-        it { is_expected.to contain_exec('generate foo.cdb') }
+        it { is_expected.to contain_exec('generate foo.cdb').that_notifies('Service[postfix]') }
       end
     end
   end

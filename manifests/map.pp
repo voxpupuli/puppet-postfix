@@ -101,5 +101,6 @@ define postfix::map (
     path        => $facts['path'],
     #creates    => "${name}.db", # this prevents postmap from being run !
     refreshonly => true,
+    notify      => Service['postfix'],
   }
 }
