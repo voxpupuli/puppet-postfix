@@ -53,6 +53,10 @@ define postfix::virtual (
 
   $_file = pick($file, "${postfix::confdir}/virtual")
 
+  if [$name, $destination].flatten.any |$value| { $value =~ /\$/ } {
+    fail("postfix::virtual '${name}': '\$' not supported by the Postfix_Virtual lens, see README.md")
+  }
+
   $dest_sets = [$destination].flatten.map |$i, $d| {
     $idx = $i+1
     "set \$entry/destination[${idx}] '${d}'"
