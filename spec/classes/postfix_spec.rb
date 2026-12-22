@@ -3,6 +3,26 @@
 require 'spec_helper'
 
 describe 'postfix' do
+  # Not in facterdb yet
+  context 'on Amazon Linux 2027' do
+    let(:facts) do
+      on_supported_os['redhat-10-x86_64'].merge(
+        os: {
+          'name' => 'Amazon',
+          'family' => 'RedHat',
+          'release' => { 'full' => '2027', 'major' => '2027' },
+          'distro' => {},
+          'selinux' => { 'enabled' => true },
+        },
+      )
+    end
+
+    it { is_expected.to compile.with_all_deps }
+    it { is_expected.to contain_postfix__config('alias_maps').with_value('lmdb:/etc/aliases') }
+    it { is_expected.to contain_postfix__config('sendmail_path').with_value('/usr/bin/sendmail.postfix') }
+    it { is_expected.to contain_alternatives('mta').with_path('/usr/bin/sendmail.postfix') }
+  end
+
   on_supported_os.each do |os, facts|
     context "on #{os}" do # rubocop:disable RSpec/MultipleMemoizedHelpers
       let(:postfix_main_cf_path) do
