@@ -74,6 +74,19 @@ describe 'postfix::conffile' do
         }
       end
 
+      context 'when postfix service_name is set' do
+        let(:pre_condition) do
+          "class { 'postfix': service_name => 'postfix.service' }"
+        end
+        let(:params) do
+          {
+            source: 'puppet:///modules/postfix/bar',
+          }
+        end
+
+        it { is_expected.to contain_file('postfix conffile foo').that_notifies('Service[postfix.service]') }
+      end
+
       context 'when not passing source or content' do
         it 'fails' do
           expect do

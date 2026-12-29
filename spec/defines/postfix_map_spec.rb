@@ -98,6 +98,27 @@ describe 'postfix::map' do
         it { is_expected.to contain_exec('generate foo.db').that_notifies('Service[postfix]') }
       end
 
+      context 'when postfix service_name is set' do
+        let(:pre_condition) do
+          "class { 'postfix': service_name => 'postfix.service' }"
+        end
+
+        it { is_expected.to contain_exec('generate foo.db').that_notifies('Service[postfix.service]') }
+      end
+
+      context 'when using pcre type with a custom service_name' do
+        let(:params) do
+          {
+            type: 'pcre',
+          }
+        end
+        let(:pre_condition) do
+          "class { 'postfix': service_name => 'postfix.service' }"
+        end
+
+        it { is_expected.to contain_file('postfix map foo').that_notifies('Service[postfix.service]') }
+      end
+
       context 'when ensuring absence' do
         let(:params) do
           {

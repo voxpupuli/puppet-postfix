@@ -280,6 +280,10 @@
 # @param service_ensure
 #   Defines the service state of 'postfix' service
 #
+# @param service_name
+#   The name of the 'postfix' service resource. Override this to match the
+#   unit name used by other modules (for example 'postfix.service').
+#
 # @param smtp_listen
 #   A string or an array of strings to define the IPs on which to listen in master.cf.
 #   This can also be set to 'all' to listen on the interfaces set by inet_interfaces.
@@ -371,6 +375,7 @@ class postfix (
   Optional[Stdlib::Absolutepath] $sendmail_path = undef,
   Boolean $service_enabled =  true,
   String $service_ensure = 'running',
+  String[1] $service_name = 'postfix',
   Variant[Array[String[1]], String[1]] $smtp_listen = 'all', # postfix_smtp_listen
   Hash $transports = {},
   Boolean $use_amavisd = false, # postfix_use_amavisd
@@ -463,7 +468,7 @@ class postfix (
       path        => $facts['path'],
       refreshonly => true,
       subscribe   => Postfix::Config['inet_interfaces', 'inet_protocols'],
-      require     => Service['postfix'],
+      require     => Service[$service_name],
     }
   }
 

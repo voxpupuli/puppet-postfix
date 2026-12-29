@@ -58,7 +58,7 @@ define postfix::map (
 
   # CIDR and PCRE maps need a postfix reload, but not a postmap
   if $type =~ /^(cidr|pcre|regexp)$/ {
-    $manage_notify = Service['postfix']
+    $manage_notify = Service[$postfix::service_name]
   } else {
     if $ensure == 'present' {
       $manage_notify = Exec["generate ${name}.${_generated_suffix}"]
@@ -101,6 +101,6 @@ define postfix::map (
     path        => $facts['path'],
     #creates    => "${name}.db", # this prevents postmap from being run !
     refreshonly => true,
-    notify      => Service['postfix'],
+    notify      => Service[$postfix::service_name],
   }
 }

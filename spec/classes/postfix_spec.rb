@@ -297,6 +297,28 @@ describe 'postfix' do
         it { is_expected.not_to contain_exec('restart postfix on inet change') }
       end
 
+      context 'when service_name is set' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) do
+          {
+            service_name: 'postfix.service',
+          }
+        end
+
+        it { is_expected.to contain_service('postfix.service') }
+
+        it { is_expected.not_to contain_service('postfix') }
+
+        it {
+          is_expected.to contain_exec('restart postfix on inet change')
+            .that_requires('Service[postfix.service]')
+        }
+
+        it {
+          is_expected.to contain_exec('newaliases')
+            .that_requires('Service[postfix.service]')
+        }
+      end
+
       context 'when restart_on_inet_changes is false' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         let(:params) do
           {

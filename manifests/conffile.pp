@@ -97,6 +97,6 @@ define postfix::conffile (
     source    => $source,
     content   => $manage_content,
     show_diff => $show_diff,
-    notify    => Service['postfix'],
+    notify    => Service[$postfix::service_name],
   }
 }

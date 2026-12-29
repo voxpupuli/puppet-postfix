@@ -152,6 +152,7 @@ The following parameters are available in the `postfix` class:
 * [`sendmail_path`](#-postfix--sendmail_path)
 * [`service_enabled`](#-postfix--service_enabled)
 * [`service_ensure`](#-postfix--service_ensure)
+* [`service_name`](#-postfix--service_name)
 * [`smtp_listen`](#-postfix--smtp_listen)
 * [`transports`](#-postfix--transports)
 * [`use_amavisd`](#-postfix--use_amavisd)
@@ -713,6 +714,15 @@ Data type: `String`
 Defines the service state of 'postfix' service
 
 Default value: `'running'`
+
+##### <a name="-postfix--service_name"></a>`service_name`
+
+Data type: `String[1]`
+
+The name of the 'postfix' service resource. Override this to match the
+unit name used by other modules (for example 'postfix.service').
+
+Default value: `'postfix'`
 
 ##### <a name="-postfix--smtp_listen"></a>`smtp_listen`
 
