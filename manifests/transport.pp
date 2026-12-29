@@ -30,6 +30,7 @@
 #
 # @param nexthop
 #   A string to define where and how to deliver the mail (transport(5)).
+#   Without destination, the default transport is used (`:nexthop`).
 #   Example: `[smtp.google.com]:25`.
 #
 # @param file
@@ -48,45 +49,24 @@ define postfix::transport (
 
   $_file = pick($file, "${postfix::confdir}/transport")
 
-  $smtp_nexthop = (String($nexthop) =~ /\[.*\]/)
+  # A leading ':' (empty transport) is added below when destination is unset.
+  $_nexthop = $nexthop.then |$n| { $n.regsubst(/^:/, '') }
 
   case $ensure {
     'present': {
-      if ($smtp_nexthop) {
-        $change_destination = "rm pattern[. = '${name}']/transport"
+      if ($destination) {
+        $change_destination = "set pattern[. = '${name}']/transport '${destination}'"
       } else {
-        if ($destination) {
-          $change_destination = "set pattern[. = '${name}']/transport '${destination}'"
-        } else {
-          $change_destination = "clear pattern[. = '${name}']/transport"
-        }
+        $change_destination = "clear pattern[. = '${name}']/transport"
       }
 
-      if ($nexthop) {
-        # This is some paranoia over splitting.  We can't do a simple split here, as there
-        # could be ipv6 addrs in a nexthop's host.  So we're definitely into neeeding a regexp.
-        # The regexp needs to be 'the same base' as used in smtp_nexthop above, while also
-        # capturing the port.
-        # From https://github.com/voxpupuli/puppet-postfix/issues/241, this exists
-        # to handle [host]:port nexthop.  Other cases are handled by simply passing nexthop
-        # straight through.
-        $nexthop_match = $nexthop.match(/(:?\[.*\]):(\d+)/)
-        # If this matched, we'll have a length of 3: [whole string, host, port].
-        if ($nexthop_match =~ Array and $nexthop_match.length == 3) {
-          $change_nexthop = [
-            "rm pattern[. = '${name}']/nexthop",
-            "set pattern[. = '${name}']/host '${nexthop_match[1]}'",
-            "set pattern[. = '${name}']/port '${nexthop_match[2]}'",
-          ]
-        } else {
-          # If it didn't match, we just report the nexthop unmodified; remove any breakout of
-          # host/port that may have existed.
-          $change_nexthop = [
-            "rm pattern[. = '${name}']/host",
-            "rm pattern[. = '${name}']/port",
-            "set pattern[. = '${name}']/nexthop '${nexthop}'",
-          ]
-        }
+      # host/port nodes come from entries written by older versions of this module.
+      if ($_nexthop) {
+        $change_nexthop = [
+          "rm pattern[. = '${name}']/host",
+          "rm pattern[. = '${name}']/port",
+          "set pattern[. = '${name}']/nexthop '${_nexthop}'",
+        ]
       } else {
         $change_nexthop = [
           "clear pattern[. = '${name}']/nexthop",
@@ -114,7 +94,7 @@ define postfix::transport (
   }
 
   augeas { "Postfix transport - ${name}":
-    lens    => 'Postfix_Transport.lns',
+    lens    => 'Postfix_Transport_Port.lns',
     incl    => $_file,
     changes => $changes,
   }
