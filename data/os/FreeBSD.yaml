@@ -6,4 +6,5 @@ postfix::root_group: "wheel"
 postfix::master_os_template: "postfix/master.cf.FreeBSD.erb"
 postfix::restart_cmd: "/usr/local/etc/rc.d/postfix reload"
 postfix::inet_restart_cmd: "/usr/local/etc/rc.d/postfix restart"
+postfix::service_name: 'postfix'
 ...

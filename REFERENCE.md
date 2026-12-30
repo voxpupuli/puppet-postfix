@@ -717,12 +717,12 @@ Default value: `'running'`
 
 ##### <a name="-postfix--service_name"></a>`service_name`
 
-Data type: `String[1]`
+Data type: `Optional[String[1]]`
 
 The name of the 'postfix' service resource. Override this to match the
 unit name used by other modules (for example 'postfix.service').
 
-Default value: `'postfix'`
+Default value: `undef`
 
 ##### <a name="-postfix--smtp_listen"></a>`smtp_listen`
 

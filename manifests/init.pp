@@ -375,7 +375,7 @@ class postfix (
   Optional[Stdlib::Absolutepath] $sendmail_path = undef,
   Boolean $service_enabled =  true,
   String $service_ensure = 'running',
-  String[1] $service_name = 'postfix',
+  Optional[String[1]] $service_name = undef,
   Variant[Array[String[1]], String[1]] $smtp_listen = 'all', # postfix_smtp_listen
   Hash $transports = {},
   Boolean $use_amavisd = false, # postfix_use_amavisd

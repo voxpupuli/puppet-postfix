@@ -2,3 +2,4 @@
 postfix::master_os_template: "postfix/master.cf.debian.erb"
 postfix::restart_cmd: '/etc/init.d/postfix reload'
 postfix::inet_restart_cmd: '/etc/init.d/postfix restart'
+postfix::service_name: 'postfix'
