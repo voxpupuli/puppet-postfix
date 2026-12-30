@@ -22,13 +22,6 @@ describe 'postfix::map' do
         facts
       end
 
-      let(:postfix_service_name) do
-        case facts[:os]['family']
-        when 'Debian', 'RedHat' then 'postfix.service'
-        else 'postfix'
-        end
-      end
-
       context 'when passing wrong value for ensure' do
         let(:params) do
           {
@@ -102,7 +95,7 @@ describe 'postfix::map' do
         }
 
         it { is_expected.to contain_file('postfix map foo.db').with_ensure('present') }
-        it { is_expected.to contain_exec('generate foo.db').that_notifies("Service[#{postfix_service_name}]") }
+        it { is_expected.to contain_exec('generate foo.db').that_notifies(%w[Debian RedHat].include?(facts[:os]['family']) ? 'Service[postfix.service]' : 'Service[postfix]') }
       end
 
       context 'when postfix service_name is set' do
@@ -181,7 +174,7 @@ describe 'postfix::map' do
 
         it { is_expected.to contain_file('postfix map foo').with_ensure('present') }
         it { is_expected.to contain_file('postfix map foo.cdb').with_ensure('present') }
-        it { is_expected.to contain_exec('generate foo.cdb').that_notifies("Service[#{postfix_service_name}]") }
+        it { is_expected.to contain_exec('generate foo.cdb').that_notifies(%w[Debian RedHat].include?(facts[:os]['family']) ? 'Service[postfix.service]' : 'Service[postfix]') }
       end
     end
   end
