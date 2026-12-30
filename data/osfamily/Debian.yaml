@@ -2,4 +2,5 @@
 postfix::mailx_package: 'bsd-mailx'
 postfix::master_os_template: 'postfix/master.cf.debian.erb'
 postfix::ldap_packages: ['postfix-ldap']
+postfix::service_name: 'postfix.service'
 ...
