@@ -61,6 +61,13 @@ describe 'postfix' do
                     puppetversion: Puppet.version)
       end
 
+      let(:postfix_service_name) do
+        case facts[:os]['family']
+        when 'Debian', 'RedHat' then 'postfix.service'
+        else 'postfix'
+        end
+      end
+
       context 'when using defaults' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         it { is_expected.to contain_package('postfix') }
         it { is_expected.to contain_exec('newaliases').with_refreshonly('true') }
@@ -80,13 +87,13 @@ describe 'postfix' do
         it { is_expected.to contain_class('postfix::files') }
         it { is_expected.to contain_class('postfix::packages') }
         it { is_expected.to contain_class('postfix::service') }
-        it { is_expected.to contain_service('postfix') }
+        it { is_expected.to contain_service(postfix_service_name) }
 
         it {
           is_expected.to contain_exec('restart postfix on inet change').with(
             refreshonly: true,
             subscribe: ['Postfix::Config[inet_interfaces]', 'Postfix::Config[inet_protocols]'],
-          ).that_requires('Service[postfix]')
+          ).that_requires("Service[#{postfix_service_name}]")
         }
 
         case [facts[:os]['family'], facts[:os]['release']['major']]
@@ -111,7 +118,7 @@ describe 'postfix' do
           it { is_expected.to contain_file(postfix_main_cf_path).without('seltype') }
 
           it {
-            is_expected.to contain_service('postfix').with(
+            is_expected.to contain_service(postfix_service_name).with(
               ensure: 'running',
               enable: 'true',
               hasstatus: 'true',
@@ -138,7 +145,7 @@ describe 'postfix' do
             it { is_expected.to contain_file('/etc/aliases').with_seltype('etc_aliases_t').with_content("# file managed by puppet\n") }
 
             it {
-              is_expected.to contain_service('postfix').with(
+              is_expected.to contain_service(postfix_service_name).with(
                 ensure: 'running',
                 enable: 'true',
                 hasstatus: 'true',
@@ -151,7 +158,7 @@ describe 'postfix' do
             it { is_expected.to contain_file('/etc/aliases').with_seltype('etc_aliases_t').with_content("# file managed by puppet\n") }
 
             it {
-              is_expected.to contain_service('postfix').with(
+              is_expected.to contain_service(postfix_service_name).with(
                 ensure: 'running',
                 enable: 'true',
                 hasstatus: 'true',
@@ -164,7 +171,7 @@ describe 'postfix' do
             it { is_expected.to contain_file('/etc/aliases').with_seltype('etc_aliases_t').with_content("# file managed by puppet\n") }
 
             it {
-              is_expected.to contain_service('postfix').with(
+              is_expected.to contain_service(postfix_service_name).with(
                 ensure: 'running',
                 enable: 'true',
                 hasstatus: 'true',
@@ -178,7 +185,7 @@ describe 'postfix' do
           it { is_expected.to contain_file('/etc/aliases').with_seltype('etc_aliases_t').with_content("# file managed by puppet\n") }
 
           it {
-            is_expected.to contain_service('postfix').with(
+            is_expected.to contain_service(postfix_service_name).with(
               ensure: 'running',
               enable: 'true',
               hasstatus: 'true',
@@ -261,7 +268,7 @@ describe 'postfix' do
           it { is_expected.to contain_file(postfix_main_cf_path).without('seltype') }
 
           it {
-            is_expected.to contain_service('postfix').with(
+            is_expected.to contain_service(postfix_service_name).with(
               ensure: 'running',
               enable: 'true',
               hasstatus: 'true',
@@ -293,7 +300,7 @@ describe 'postfix' do
           }
         end
 
-        it { is_expected.to contain_service('postfix').with_ensure('stopped') }
+        it { is_expected.to contain_service(postfix_service_name).with_ensure('stopped') }
         it { is_expected.not_to contain_exec('restart postfix on inet change') }
       end
 
@@ -326,7 +333,7 @@ describe 'postfix' do
           }
         end
 
-        it { is_expected.to contain_service('postfix').with_ensure('running') }
+        it { is_expected.to contain_service(postfix_service_name).with_ensure('running') }
         it { is_expected.not_to contain_exec('restart postfix on inet change') }
       end
 
