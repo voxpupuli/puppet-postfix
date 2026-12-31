@@ -103,4 +103,7 @@ define postfix::map (
     refreshonly => true,
     notify      => Service['postfix'],
   }
+
+  # Postfix must not start before its lookup tables exist
+  Postfix::Map[$title] -> Class['postfix::service']
 }
