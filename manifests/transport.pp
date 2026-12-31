@@ -3,6 +3,8 @@
 # Manages content of the /etc/postfix/transport map.
 #
 # @example Simple transport map config
+#   # The hash and transport_maps are not needed with mta or satellite
+#   # enabled: those already declare them.
 #   include postfix
 #   postfix::hash { '/etc/postfix/transport':
 #     ensure => present,
@@ -14,11 +16,14 @@
 #     'mailman.example.com':
 #        ensure      => present,
 #        destination => 'mailman';
-#     'slow_transport':
-#        ensure      => present,
-#        nexthop     => '/^user-.*@mydomain\.com/'
-#        file        => '/etc/postfix/transport_regexp',
-#        destination => 'slow'
+#   }
+#
+# @example Regexp map
+#   # The augeas lens only supports plain (hash) lookup keys. Manage regexp
+#   # and pcre maps as a whole file with postfix::map instead.
+#   postfix::map { 'transport_regexp':
+#     type    => 'regexp',
+#     content => "/^user-.*@mydomain\\.com$/ slow:\n",
 #   }
 #
 # @param ensure

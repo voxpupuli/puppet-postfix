@@ -3,12 +3,14 @@
 # Manages content of the /etc/postfix/virtual map.
 #
 # @example Minimum Requirements
+#   # Not needed with mta or satellite enabled: they already declare
+#   # the virtual hash and set virtual_alias_maps.
 #   include postfix
 #   postfix::hash { "/etc/postfix/virtual":
 #     ensure => present,
 #   }
 #   postfix::config { "virtual_alias_maps":
-#     value => "hash:/etc/postfix/virtual, regexp:/etc/postfix/virtual_regexp"
+#     value => "hash:/etc/postfix/virtual"
 #   }
 #
 # @example Route mail to local users
@@ -17,11 +19,15 @@
 #     destination => ['root', 'postmaster'],
 #   }
 #
-# @example Regex example
-#   postfix::virtual { "/.+@.+/"
-#     ensure      => present,
-#     file        => '/etc/postfix/virtual_regexp',
-#     destination => 'root',
+# @example Regexp map
+#   # The augeas lens only supports plain (hash) lookup keys. Manage regexp
+#   # and pcre maps as a whole file with postfix::map instead.
+#   postfix::map { 'virtual_regexp':
+#     type    => 'regexp',
+#     content => "/^postmaster@/ root\n",
+#   }
+#   postfix::config { 'virtual_alias_maps':
+#     value => 'hash:/etc/postfix/virtual, regexp:/etc/postfix/virtual_regexp',
 #   }
 #
 # @example Route mail bound for 'user@example.com' to root.
