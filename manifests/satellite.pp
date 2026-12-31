@@ -15,7 +15,7 @@ class postfix::satellite (
 
   assert_type(Pattern[/^\S+$/], $postfix::myorigin)
 
-  $_mydestination = pick($mydestination, $postfix::mydestination)
+  $_mydestination = $mydestination.lest || { $postfix::mydestination }
   $_mynetworks = pick($mynetworks, $postfix::mynetworks)
   $_relayhost = pick($relayhost, $postfix::relayhost)
   $_masquerade_classes    = $masquerade_classes.lest || { $postfix::masquerade_classes }

@@ -3,7 +3,7 @@
 # @api private
 #
 class postfix::mta (
-  Optional[Pattern[/^\S+(?:,\s*\S+)*$/]] $mydestination = undef,
+  Optional[Pattern[/^(?:\S+(?:,\s*\S+)*)?$/]] $mydestination = undef,
   Optional[Pattern[/^(?:\S+?(?:(?:,\s+)|(?:\s+))?)*$/]] $mynetworks = undef,
   Optional[Pattern[/^\S+$/]] $relayhost = undef,
   Optional[Array[String[1]]] $masquerade_classes = undef,
@@ -13,7 +13,7 @@ class postfix::mta (
   assert_private()
   include postfix
 
-  $_mydestination = pick($mydestination, $postfix::mydestination)
+  $_mydestination = $mydestination.lest || { $postfix::mydestination }
   $_mynetworks = pick($mynetworks, $postfix::mynetworks)
   $relayhosts = [$relayhost, $postfix::relayhost].filter |$value| { $value =~ NotUndef and $value != '' }
   if $relayhosts.empty() {
@@ -32,7 +32,7 @@ class postfix::mta (
     postfix::config { 'relayhost': value => $_relayhost }
   }
 
-  if ($_mydestination == 'blank') {
+  if ($_mydestination in ['', 'blank']) {
     postfix::config { 'mydestination': ensure => 'blank' }
   } else {
     postfix::config { 'mydestination': value => $_mydestination }
