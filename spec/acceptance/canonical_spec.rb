@@ -10,8 +10,8 @@ describe 'postfix::canonical' do
         postfix::hash { '/etc/postfix/recipient_canonical':
           ensure => present,
         }
-        postfix::config { 'canonical_alias_maps':
-          value => 'hash:/etc/postfix/recipient_canonical',
+        postfix::config { 'recipient_canonical_maps':
+          value => "${postfix::lookup_table_type}:/etc/postfix/recipient_canonical",
         }
         postfix::canonical { 'user@example.com':
           file        => '/etc/postfix/recipient_canonical',
@@ -20,5 +20,13 @@ describe 'postfix::canonical' do
         }
       PUPPET
     end
+  end
+
+  describe command('postmap -q user@example.com "$(postconf -h recipient_canonical_maps)"') do
+    its(:stdout) { is_expected.to eq "root\n" }
+  end
+
+  describe command('postfix check') do
+    its(:exit_status) { is_expected.to eq 0 }
   end
 end
