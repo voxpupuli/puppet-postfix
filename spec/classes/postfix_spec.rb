@@ -720,6 +720,39 @@ describe 'postfix' do
         end
       end
 
+      context 'when specifying satellite with a $variable in myorigin' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) { { satellite: true, relayhost: '2.3.4.5', myorigin: myorigin } }
+
+        {
+          '$myhostname' => '@foo.example.com',
+          '${myhostname}' => '@foo.example.com',
+          '$mydomain' => '@example.com',
+          '$(mydomain)' => '@example.com',
+          'mail.$mydomain' => '@mail.example.com',
+        }.each do |value, pattern|
+          context "with myorigin => '#{value}'" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+            let(:myorigin) { value }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_postfix__config('myorigin').with_value(value) }
+            it { is_expected.to contain_postfix__virtual(pattern).with_destination('root') }
+          end
+        end
+
+        context 'with an unknown variable' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:myorigin) { '$myorigin_domain' }
+
+          it { is_expected.to compile.and_raise_error(%r{cannot resolve myorigin '\$myorigin_domain'}) }
+        end
+
+        context 'with $mydomain and no domain fact' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:myorigin) { '$mydomain' }
+          let(:facts) { super().merge(networking: super()[:networking].except('domain')) }
+
+          it { is_expected.to compile.and_raise_error(%r{cannot resolve myorigin '\$mydomain'}) }
+        end
+      end
+
       context 'when specifying smtp_listen' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         let(:params) { { smtp_listen: 'all' } }
 

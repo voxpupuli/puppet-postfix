@@ -31,7 +31,18 @@ class postfix::satellite (
     masquerade_exceptions => $_masquerade_exceptions,
   }
 
-  postfix::virtual { "@${postfix::myorigin}":
+  $_domain = $facts['networking']['domain']
+  $_myorigin = $postfix::myorigin.regsubst(/\$(?:myhostname\b|\{myhostname\}|\(myhostname\))/, $facts['networking']['fqdn'], 'G')
+  $_virtual_domain = $_domain ? {
+    undef   => $_myorigin,
+    default => $_myorigin.regsubst(/\$(?:mydomain\b|\{mydomain\}|\(mydomain\))/, $_domain, 'G'),
+  }
+
+  if '$' in $_virtual_domain {
+    fail("postfix::satellite cannot resolve myorigin '${postfix::myorigin}' to a domain; use a literal domain, \$myhostname or \$mydomain")
+  }
+
+  postfix::virtual { "@${_virtual_domain}":
     ensure      => 'present',
     destination => 'root',
   }
