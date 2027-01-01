@@ -588,6 +588,7 @@ Default value: `'$myhostname, localhost.$mydomain, localhost'`
 Data type: `String`
 
 A string to define the mynetworks parameter that holds trusted remote smtp clients (postconf(5)).
+Only used with mta or satellite.
 Example: `127.0.0.0/8, [::1]/128`.
 
 Default value: `'127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128'`

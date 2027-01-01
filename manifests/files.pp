@@ -111,6 +111,15 @@ class postfix::files {
     'myorigin':         value => $myorigin;
   }
 
+  # mta and satellite manage relayhost themselves
+  if $postfix::relayhost =~ String[1] and !$postfix::mta and !$postfix::satellite {
+    if $postfix::relayhost == 'direct' {
+      postfix::config { 'relayhost': ensure => 'blank' }
+    } else {
+      postfix::config { 'relayhost': value => $postfix::relayhost }
+    }
+  }
+
   if $mailq_path {
     postfix::config { 'mailq_path': value => $mailq_path }
   }

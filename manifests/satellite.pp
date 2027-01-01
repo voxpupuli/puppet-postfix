@@ -17,7 +17,7 @@ class postfix::satellite (
 
   $_mydestination = $mydestination.lest || { $postfix::mydestination }
   $_mynetworks = pick($mynetworks, $postfix::mynetworks)
-  $_relayhost = pick($relayhost, $postfix::relayhost)
+  $_relayhost = [$relayhost, $postfix::relayhost].filter |$value| { $value =~ NotUndef and $value != '' }[0]
   $_masquerade_classes    = $masquerade_classes.lest || { $postfix::masquerade_classes }
   $_masquerade_domains    = $masquerade_domains.lest || { $postfix::masquerade_domains }
   $_masquerade_exceptions = $masquerade_exceptions.lest || { $postfix::masquerade_exceptions }
