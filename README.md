@@ -64,4 +64,4 @@ This plugin was originally authored by [Camptocamp](http://www.camptocamp.com).
 The maintainer preferred that Puppet Community take ownership of the module for future improvement and maintenance.
 Existing pull requests and issues were transferred over, please fork and continue to contribute here instead of Camptocamp.
 
-Previously: https://github.com/camptocamp/puppet-postfix
+Previously: https://github.com/voxpupuli/puppet-postfix
