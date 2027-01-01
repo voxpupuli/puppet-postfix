@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v8.1.0](https://github.com/voxpupuli/puppet-postfix/tree/v8.1.0) (2027-01-01)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-postfix/compare/v8.0.0...v8.1.0)
+
+**Implemented enhancements:**
+
+- Add support for AL2027 [\#476](https://github.com/voxpupuli/puppet-postfix/pull/476) ([vchepkov](https://github.com/vchepkov))
+
+**Fixed bugs:**
+
+- Generate lookup tables before starting postfix [\#481](https://github.com/voxpupuli/puppet-postfix/pull/481) ([bwitt](https://github.com/bwitt))
+- Allow setting `relayhost` without `mta` or `satellite` [\#480](https://github.com/voxpupuli/puppet-postfix/pull/480) ([bwitt](https://github.com/bwitt))
+- Allow an empty mydestination with `mta` and `satellite` [\#479](https://github.com/voxpupuli/puppet-postfix/pull/479) ([bwitt](https://github.com/bwitt))
+- Resolve `$myhostname` and `$mydomain` in the myorigin virtual entry [\#478](https://github.com/voxpupuli/puppet-postfix/pull/478) ([bwitt](https://github.com/bwitt))
+- Keep destination with a \[host\]:port nexthop [\#477](https://github.com/voxpupuli/puppet-postfix/pull/477) ([bwitt](https://github.com/bwitt))
+- postfix::virtual: reject '$' with a clear error [\#475](https://github.com/voxpupuli/puppet-postfix/pull/475) ([alaunay](https://github.com/alaunay))
+- fix\(map\): reload postfix after postmap [\#474](https://github.com/voxpupuli/puppet-postfix/pull/474) ([alaunay](https://github.com/alaunay))
+- fix\(mta\): document relayhost 'direct' and fail explicitly [\#473](https://github.com/voxpupuli/puppet-postfix/pull/473) ([alaunay](https://github.com/alaunay))
+
+**Closed issues:**
+
+- Having a $ in the value of myorigin is always giving a error [\#449](https://github.com/voxpupuli/puppet-postfix/issues/449)
+- postfix::transport ignores destination if nexthop includes \[\] [\#384](https://github.com/voxpupuli/puppet-postfix/issues/384)
+- virt advice is wrong [\#343](https://github.com/voxpupuli/puppet-postfix/issues/343)
+- Docs unclear on `relayhost`'s `direct` value [\#342](https://github.com/voxpupuli/puppet-postfix/issues/342)
+- Module fails with blank mydestination on a satellite [\#339](https://github.com/voxpupuli/puppet-postfix/issues/339)
+- Impossible to create virtual regexp map [\#323](https://github.com/voxpupuli/puppet-postfix/issues/323)
+- Please fix postfix::relayhost parameter [\#295](https://github.com/voxpupuli/puppet-postfix/issues/295)
+- Postfix in broken state after initial setup [\#279](https://github.com/voxpupuli/puppet-postfix/issues/279)
+
+**Merged pull requests:**
+
+- Fix virtual and transport examples [\#482](https://github.com/voxpupuli/puppet-postfix/pull/482) ([bwitt](https://github.com/bwitt))
+
 ## [v8.0.0](https://github.com/voxpupuli/puppet-postfix/tree/v8.0.0) (2026-12-14)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-postfix/compare/v7.0.0...v8.0.0)
